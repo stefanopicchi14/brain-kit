@@ -1,0 +1,27 @@
+#!/usr/bin/env node
+// On-demand Fathom access for agents. The API key is resolved from the ref in
+// brain.config.json (integrations.fathom.secretRef) and never printed.
+// Usage: bin/fathom transcript <recording_id>
+import { execFileSync } from "node:child_process";
+import path from "node:path";
+import { brainDirFrom, loadConfig } from "./lib/config.mjs";
+
+const [cmd, id] = process.argv.slice(2);
+if (cmd !== "transcript" || !/^\d+$/.test(id || "")) {
+  console.error("Usage: fathom transcript <recording_id>");
+  process.exit(2);
+}
+const cfg = loadConfig(brainDirFrom(import.meta.dirname));
+const ref = cfg.integrations.fathom?.secretRef;
+if (!ref) {
+  console.error("fathom: integrations.fathom.secretRef is not set in brain.config.json");
+  process.exit(1);
+}
+const key = execFileSync(path.join(cfg.dir, "bin", "secret"), ["resolve", ref]).toString().trim();
+const res = await fetch(`https://api.fathom.ai/external/v1/recordings/${id}/transcript`, { headers: { "X-Api-Key": key } });
+if (!res.ok) {
+  console.error(`Fathom API ${res.status}`);
+  process.exit(1);
+}
+const { transcript = [] } = await res.json();
+for (const t of transcript) console.log(`[${t.timestamp}] ${t.speaker?.display_name ?? "?"}: ${t.text}`);

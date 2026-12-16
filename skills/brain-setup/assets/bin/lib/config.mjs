@@ -41,6 +41,7 @@ export function buildLabels(language = "en", entity = {}, overrides = {}) {
   labels.entitiesDir ||= slugify(labels.entities);
   labels.servicesDir ||= slugify(labels.services);
   labels.templateSlug ||= slugify(labels.template);
+  labels.callsDir ||= slugify(labels.calls);
   return labels;
 }
 
