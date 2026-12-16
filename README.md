@@ -11,7 +11,7 @@ A Claude Code plugin that interviews you and builds a **brain**: a markdown know
 ## Install
 
 ```
-/plugin marketplace add <owner>/brain-kit
+/plugin marketplace add stefanopicchi14/brain-kit
 /plugin install brain-kit@brain-kit
 ```
 
