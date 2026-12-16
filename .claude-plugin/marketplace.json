@@ -1,0 +1,12 @@
+{
+  "name": "brain-kit",
+  "owner": { "name": "Magne Studios" },
+  "plugins": [
+    {
+      "name": "brain-kit",
+      "source": "./",
+      "description": "Build a knowledge-graph brain of your business through an interview, and wire it into every Claude Code session.",
+      "version": "0.1.0"
+    }
+  ]
+}

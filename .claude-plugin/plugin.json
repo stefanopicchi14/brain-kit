@@ -1,0 +1,8 @@
+{
+  "name": "brain-kit",
+  "version": "0.1.0",
+  "description": "Build a knowledge-graph brain of your business through an interview, and wire it into every Claude Code session.",
+  "author": { "name": "Magne Studios" },
+  "license": "Apache-2.0",
+  "keywords": ["knowledge-graph", "second-brain", "obsidian", "context", "fathom"]
+}

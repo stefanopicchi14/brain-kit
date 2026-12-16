@@ -116,7 +116,8 @@ ${Object.entries({ Tools: g.tools, "Working style": g.workingStyle, Conventions:
   .map(([k, v]) => `## ${k}\n${(Array.isArray(v) ? v : [v || ""]).map((x) => `- ${x}`).join("\n")}`).join("\n\n")}
 `);
 
-  const services = a.services || [];
+  const services = [...(a.services || [])];
+  if (cfg.integrations.fathom?.enabled && !services.some((s) => s.name === "Fathom")) services.push({ name: "Fathom", notes: "Meeting recorder. Calls are synced by bin/fathom-sync.mjs." });
   write(d(L.servicesDir, `${L.services}.md`), `# ${L.services}\n\nParent: [[${cfg.name}]]\n\n${list(services.map((s) => s.name))}\n`);
   for (const s of services) write(d(L.servicesDir, `${s.name}.md`), `# ${s.name}\n\nParent: [[${L.services}]]\n\n${s.notes || ""}\n\n## Accounts\n| Account | Use | Ref |\n|---------|-----|-----|\n`);
 
