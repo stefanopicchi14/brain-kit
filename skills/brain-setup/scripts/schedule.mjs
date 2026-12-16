@@ -2,7 +2,7 @@
 // Runs a brain job periodically: a launchd agent on macOS, a crontab line on Linux.
 // Usage: schedule.mjs --brain <dir> --job fathom [--every <seconds>] [--uninstall] [--dry-run]
 // --dry-run prints what would be installed and changes nothing.
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -80,9 +80,10 @@ if (values.platform === "darwin") {
   console.log(`installed ${label}: every ${every}s, log ${log}`);
 } else if (values.platform === "linux") {
   if (values["dry-run"]) { console.log(values.uninstall ? `would remove the crontab line tagged ${tag}` : cronLine()); process.exit(0); }
-  let current = "";
-  try { current = execFileSync("crontab", ["-l"], { encoding: "utf8" }); } catch { /* no crontab yet */ }
-  const kept = current.split("\n").filter((l) => l && !l.endsWith(tag));
+  const list = spawnSync("crontab", ["-l"], { encoding: "utf8" });
+  if (list.status !== 0 && !/no crontab/i.test(list.stderr || "")) die(`could not read your crontab, nothing changed: ${(list.stderr || list.error?.message || "").trim()}`);
+  const current = list.status === 0 ? list.stdout : "";
+  const kept = current.replace(/\n$/, "").split("\n").filter((l, i, all) => !l.endsWith(tag) && !(all.length === 1 && l === ""));
   if (!values.uninstall) { fs.mkdirSync(path.dirname(log), { recursive: true }); kept.push(cronLine()); }
   execFileSync("crontab", ["-"], { input: kept.join("\n") + "\n" });
   console.log(values.uninstall ? `removed ${tag}` : `installed: ${cronLine()}`);

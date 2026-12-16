@@ -7,6 +7,16 @@ import fs from "node:fs";
 import path from "node:path";
 import { brainDirFrom, expandHome, loadConfig } from "./lib/config.mjs";
 
+// "Local path:" takes the whole line (paths may contain spaces): `quoted` or plain,
+// with an optional trailing note in parentheses.
+function localPath(text) {
+  const m = text.match(/^Local path:[ \t]*(.*)$/m);
+  if (!m) return "";
+  const v = m[1].trim();
+  const quoted = v.match(/^`([^`]+)`/);
+  return quoted ? quoted[1] : v.replace(/\s+\([^()]*\)$/, "");
+}
+
 const inside = (cwd, dir) => cwd === dir || cwd.startsWith(dir + path.sep);
 
 function candidates(localPath, cfg) {
@@ -28,9 +38,9 @@ function match(cfg, cwd) {
     const dir = path.join(root, slug);
     if (slug === cfg.labels.templateSlug || !fs.statSync(dir).isDirectory()) continue;
     for (const f of fs.readdirSync(dir).filter((x) => x.endsWith(".md"))) {
-      const line = fs.readFileSync(path.join(dir, f), "utf8").match(/^Local path:[ \t]*(\S+)/m);
-      if (!line) continue;
-      for (const c of candidates(path.resolve(expandHome(line[1])), cfg)) {
+      const local = localPath(fs.readFileSync(path.join(dir, f), "utf8"));
+      if (!local) continue;
+      for (const c of candidates(path.resolve(expandHome(local)), cfg)) {
         if (inside(cwd, c) && c.length > best.len) best = { len: c.length, dir };
       }
     }

@@ -49,6 +49,16 @@ test("brain-context maps a client's top folder under a code root to its entity",
   assert.match(context(brain, path.join(code, "client-b", "other-repo")).additionalContext, /# Beta\n/);
 });
 
+test("brain-context matches Local paths that contain spaces", () => {
+  const base = tmp();
+  const brain = scaffoldBrain(spanishAgency(path.join(base, "my brain")), base);
+  const local = path.join(base, "code dir", "Client X", "app");
+  const r = spawnSync(process.execPath, [path.join(brain, "bin/new-entity.mjs"), "Spacey", "--local-path", local], { encoding: "utf8" });
+  assert.equal(r.status, 0, r.stderr);
+  assert.match(context(brain, path.join(local, "src")).additionalContext, /# Spacey\n/);
+  assert.equal(context(brain, path.join(base, "code dir", "Client")), null);
+});
+
 test("brain-context stays silent outside registered folders and never fails", () => {
   const { brain, code } = brainWithEntities(tmp());
   assert.equal(context(brain, path.join(code, "unknown")), null);

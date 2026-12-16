@@ -32,6 +32,9 @@ test("resolve rejects unknown refs and missing values without printing secrets",
   assert.match(unknown.stderr, /unknown ref: vault:x/);
   assert.match(secret("resolve", "env:NOPE_NOT_SET").stderr, /env var NOPE_NOT_SET is not set/);
   assert.match(secret("resolve", `file:${path.join(base, ".env")}`).stderr, /file ref needs #VAR/);
+  const missing = secret("resolve", `file:${path.join(base, ".env")}#NOT_THERE`);
+  assert.equal(missing.status, 1);
+  assert.match(missing.stderr, /NOT_THERE not found/);
 });
 
 test("backend none refuses store operations with guidance", () => {

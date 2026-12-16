@@ -37,7 +37,7 @@ function section() {
   const L = cfg.labels;
   const ent = L.entity.toLowerCase();
   const commit = cfg.git
-    ? `- After editing the brain, commit there: \`git -C ${brain} add -A && git -C ${brain} commit -m "docs(<slug>): <what changed>"\` (local repo, never push unless asked).\n`
+    ? `- After editing the brain, commit there: \`git -C "${brain}" add -A && git -C "${brain}" commit -m "docs(<slug>): <what changed>"\` (local repo, never push unless asked).\n`
     : "";
   return `${open}
 ## ${cfg.name} brain
